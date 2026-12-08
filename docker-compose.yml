@@ -1,0 +1,166 @@
+# Media stack on LibreELEC (192.168.88.13)
+# Transmission (inside gluetun VPN) + Prowlarr (+FlareSolverr) + Radarr + Sonarr
+# + Homepage (dashboard) + Caddy (reverse proxy for http://<app>.home)
+#
+# Usage on a host with Docker Compose:
+#   cp .env.example .env   # fill in real values
+#   docker compose up -d
+#
+# LibreELEC's Docker add-on has no Compose. On the Raspberry Pi the same containers
+# are created with plain `docker run` by a helper script that mirrors this file.
+#
+# Recreate transmission whenever gluetun is recreated or restarted: it shares
+# gluetun's network namespace and loses connectivity otherwise:
+#   docker compose up -d --force-recreate gluetun transmission
+#
+# App config (databases, settings) lives in ${CONFIG_ROOT}/<app>/config, not here.
+# Media lives in ${MEDIA_ROOT} (/data) and ${MEDIA2_ROOT} (/data2) in Transmission,
+# Radarr and Sonarr (same paths everywhere, no Remote Path Mapping).
+
+name: arr
+
+networks:
+  arr-net:
+    name: arr-net
+
+x-common-env: &common-env
+  PUID: ${PUID}
+  PGID: ${PGID}
+  TZ: ${TZ}
+
+services:
+  gluetun:
+    # ProtonVPN WireGuard, P2P servers only, NAT-PMP port forwarding.
+    # Firewall blocks anything outside the tunnel (kill switch).
+    image: qmcgaw/gluetun:v3
+    container_name: gluetun
+    restart: unless-stopped
+    networks: [arr-net]
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      TZ: ${TZ}
+      VPN_SERVICE_PROVIDER: protonvpn
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY: ${WIREGUARD_PRIVATE_KEY}
+      SERVER_COUNTRIES: ${VPN_SERVER_COUNTRIES}
+      PORT_FORWARD_ONLY: "on"
+      VPN_PORT_FORWARDING: "on"
+      VPN_PORT_FORWARDING_STATUS_FILE: /gluetun/pf/forwarded_port
+    volumes:
+      - ${CONFIG_ROOT}/gluetun:/gluetun
+    ports:
+      - "9091:9091"   # Transmission web UI / RPC (transmission shares this network)
+
+  transmission:
+    image: lscr.io/linuxserver/transmission:latest
+    container_name: transmission
+    restart: unless-stopped
+    network_mode: "service:gluetun"   # all traffic through the VPN; no own ports
+    depends_on: [gluetun]
+    environment:
+      <<: *common-env
+      USER: ${TRANSMISSION_USER}
+      PASS: ${TRANSMISSION_PASS}
+    volumes:
+      - ${CONFIG_ROOT}/transmission/config:/config
+      - ${MEDIA_ROOT}:/data   # whole disk: torrents can be moved into Movies/TV Shows and keep seeding
+      - ${MEDIA2_ROOT}:/data2 # DISK02 (ext4): Cartoons, TV Shows Cartoons
+      - ${CONFIG_ROOT}/transmission/watch:/watch
+      - ${CONFIG_ROOT}/transmission/custom-services.d:/custom-services.d   # port-sync
+      - ${CONFIG_ROOT}/gluetun/pf:/gluetun-pf:ro                           # forwarded port
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    networks: [arr-net]
+    environment:
+      TZ: ${TZ}
+      LOG_LEVEL: info
+    volumes:
+      - ${CONFIG_ROOT}/flaresolverr/config:/config
+    ports:
+      - "127.0.0.1:8191:8191"   # only Prowlarr needs it (via http://flaresolverr:8191)
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    networks: [arr-net]
+    environment:
+      <<: *common-env
+    volumes:
+      - ${CONFIG_ROOT}/prowlarr/config:/config
+    ports:
+      - "9696:9696"
+    depends_on: [flaresolverr]
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    networks: [arr-net]
+    environment:
+      <<: *common-env
+    volumes:
+      - ${CONFIG_ROOT}/radarr/config:/config
+      - ${MEDIA_ROOT}:/data
+      - ${MEDIA2_ROOT}:/data2
+    ports:
+      - "7878:7878"
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    networks: [arr-net]
+    environment:
+      <<: *common-env
+    volumes:
+      - ${CONFIG_ROOT}/sonarr/config:/config
+      - ${MEDIA_ROOT}:/data
+      - ${MEDIA2_ROOT}:/data2
+    ports:
+      - "8989:8989"
+
+  homepage:
+    # Dashboard. YAML config in ${CONFIG_ROOT}/homepage/config; API keys via HOMEPAGE_VAR_*
+    # (only these are passed, never the whole .env).
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    networks: [arr-net]
+    environment:
+      <<: *common-env
+      HOMEPAGE_ALLOWED_HOSTS: 192.168.88.13:3000,homepage.home
+      HOMEPAGE_VAR_TR_USER: ${TRANSMISSION_USER}
+      HOMEPAGE_VAR_TR_PASS: ${TRANSMISSION_PASS}
+      HOMEPAGE_VAR_RADARR_KEY: ${HOMEPAGE_VAR_RADARR_KEY:-}
+      HOMEPAGE_VAR_SONARR_KEY: ${HOMEPAGE_VAR_SONARR_KEY:-}
+      HOMEPAGE_VAR_PROWLARR_KEY: ${HOMEPAGE_VAR_PROWLARR_KEY:-}
+      HOMEPAGE_VAR_GLUETUN_KEY: ${HOMEPAGE_VAR_GLUETUN_KEY:-}
+      HOMEPAGE_VAR_KODI_PASS: ${HOMEPAGE_VAR_KODI_PASS:-}
+      HOMEPAGE_VAR_MIKROTIK_USER: ${HOMEPAGE_VAR_MIKROTIK_USER:-}
+      HOMEPAGE_VAR_MIKROTIK_PASS: ${HOMEPAGE_VAR_MIKROTIK_PASS:-}
+    volumes:
+      - ${CONFIG_ROOT}/homepage/config:/app/config
+      - ${CONFIG_ROOT}/homepage/images:/app/public/images:ro   # background image
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # container status tiles
+      - ${MEDIA_ROOT}:/disk01:ro                        # DISK01 free space only
+      - ${MEDIA2_ROOT}:/disk02:ro                       # DISK02 free space only
+    ports:
+      - "3000:3000"
+
+  caddy:
+    # Reverse proxy on port 80: http://<app>.home (homepage, radarr, sonarr, prowlarr,
+    # transmission, kodi) -> localhost:<port>. DNS *.home -> 192.168.88.13 on the MikroTik.
+    image: caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ${CONFIG_ROOT}/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${CONFIG_ROOT}/caddy/data:/data
+      - ${CONFIG_ROOT}/caddy/config:/config
