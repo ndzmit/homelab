@@ -1,0 +1,24 @@
+#!/usr/bin/with-contenv bash
+# linuxserver custom service (runs as root inside the transmission container).
+# Keeps Transmission's peer port equal to the port ProtonVPN forwards via gluetun.
+# gluetun writes it to /gluetun/pf/forwarded_port = /gluetun-pf/forwarded_port here.
+# s6 restarts this script if it exits.
+
+PF_FILE=/gluetun-pf/forwarded_port
+AUTH="${USER}:${PASS}"
+
+sleep 30   # let transmission-daemon start
+while true; do
+  want=$(tr -dc '0-9' < "$PF_FILE" 2>/dev/null)
+  if [ -n "$want" ]; then
+    have=$(transmission-remote 127.0.0.1:9091 -n "$AUTH" -si 2>/dev/null | sed -n 's/^ *Listen *port: *\([0-9]*\).*/\1/p')
+    if [ -n "$have" ] && [ "$want" != "$have" ]; then
+      if transmission-remote 127.0.0.1:9091 -n "$AUTH" -p "$want" -M >/dev/null 2>&1; then
+        echo "[port-sync] peer port $have -> $want"
+      else
+        echo "[port-sync] failed to set peer port $want"
+      fi
+    fi
+  fi
+  sleep 60
+done

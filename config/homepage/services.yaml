@@ -1,0 +1,134 @@
+- Media:
+    - Kodi:
+        icon: kodi.png
+        href: http://kodi.home
+        description: LibreELEC · now playing
+        widget:
+          type: customapi
+          url: http://192.168.88.13:8080/jsonrpc
+          method: POST
+          username: kodi
+          password: "{{HOMEPAGE_VAR_KODI_PASS}}"
+          refreshInterval: 10000
+          requestBody:
+            jsonrpc: "2.0"
+            id: 1
+            method: XBMC.GetInfoLabels
+            params:
+              labels: [VideoPlayer.TVShowTitle, Player.Title, Player.Time, Player.Duration]
+          mappings:
+            - field: { result: VideoPlayer.TVShowTitle }
+              label: Show
+            - field: { result: Player.Title }
+              label: Playing
+            - field: { result: Player.Time }
+              label: Time
+            - field: { result: Player.Duration }
+              label: Length
+    - Radarr:
+        icon: radarr.png
+        href: http://radarr.home
+        server: local
+        container: radarr
+        widget:
+          type: radarr
+          url: http://192.168.88.13:7878  # radarr is on the default bridge, not arr-net
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+    - Sonarr:
+        icon: sonarr.png
+        href: http://sonarr.home
+        server: local
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://192.168.88.13:8989  # sonarr is on the default bridge, not arr-net
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+          enableQueue: true
+
+- Downloads:
+    - Transmission:
+        icon: transmission.png
+        href: http://transmission.home
+        server: local
+        container: transmission
+        widget:
+          type: transmission
+          url: http://gluetun:9091
+          username: "{{HOMEPAGE_VAR_TR_USER}}"
+          password: "{{HOMEPAGE_VAR_TR_PASS}}"
+    - VPN:
+        icon: gluetun.png
+        description: ProtonVPN (gluetun)
+        server: local
+        container: gluetun
+        widget:
+          type: gluetun
+          url: http://gluetun:8000
+          key: "{{HOMEPAGE_VAR_GLUETUN_KEY}}"
+          version: 2
+          fields: [public_ip, country, port_forwarded]
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://prowlarr.home
+        server: local
+        container: prowlarr
+        widget:
+          type: prowlarr
+          url: http://prowlarr:9696
+          key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
+    - FlareSolverr:
+        icon: flaresolverr.png
+        description: Cloudflare solver for Prowlarr
+        server: local
+        container: flaresolverr
+
+- Network:
+    - MikroTik:
+        icon: mikrotik.png
+        href: http://router.home
+        description: hAP ax³ · RouterOS 7
+        widget:
+          type: mikrotik
+          url: http://192.168.88.1
+          username: "{{HOMEPAGE_VAR_MIKROTIK_USER}}"
+          password: "{{HOMEPAGE_VAR_MIKROTIK_PASS}}"
+    - Interfaces:
+        icon: mdi-ethernet
+        description: Running ports (LAN / WLAN / WAN)
+        widget:
+          type: customapi
+          url: http://192.168.88.1/rest/interface/print
+          method: POST
+          username: "{{HOMEPAGE_VAR_MIKROTIK_USER}}"
+          password: "{{HOMEPAGE_VAR_MIKROTIK_PASS}}"
+          requestBody:
+            .proplist: [name, type]
+            .query: ["running=true", "type=loopback", "#!", "#&"]
+          refreshInterval: 30000
+          display: dynamic-list
+          mappings:
+            name: name
+            label: type
+    - Wi-Fi clients:
+        icon: mdi-wifi
+        description: Connected now (signal, dBm)
+        widget:
+          type: customapi
+          url: http://192.168.88.1/rest/interface/wifi/registration-table?.proplist=interface,mac-address,signal
+          username: "{{HOMEPAGE_VAR_MIKROTIK_USER}}"
+          password: "{{HOMEPAGE_VAR_MIKROTIK_PASS}}"
+          refreshInterval: 30000
+          display: dynamic-list
+          mappings:
+            name: mac-address
+            label: signal
+            suffix: " dBm"
+            limit: 10
+    - Caddy:
+        icon: caddy.png
+        description: Reverse proxy · http://<app>.home
+        server: local
+        container: caddy
+        widget:
+          type: caddy
+          url: http://192.168.88.13:2020

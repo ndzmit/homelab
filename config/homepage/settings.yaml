@@ -1,0 +1,20 @@
+title: Home
+theme: dark
+color: slate
+cardBlur: md           # frosted-glass cards (not combinable with background blur/brightness)
+headerStyle: boxedWidgets
+hideVersion: true
+useEqualHeights: true
+layout:
+  Media:
+    header: false
+    style: row
+    columns: 3
+  Downloads:
+    header: false
+    style: row
+    columns: 4
+  Network:
+    header: false
+    style: row
+    columns: 4

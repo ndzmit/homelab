@@ -1,0 +1,29 @@
+- resources:
+    label: Box
+    cpu: true
+    memory: true
+    cputemp: true
+    units: metric
+    uptime: true
+- resources:
+    label: DISK01
+    disk: /disk01
+- resources:
+    label: DISK02
+    disk: /disk02
+- resources:
+    label: SD card
+    disk: /app/config
+- openmeteo:
+    label: Weather
+    latitude: 52.52    # set your location
+    longitude: 13.40
+    timezone: Etc/UTC
+    units: metric
+    cache: 15          # minutes
+- datetime:
+    text_size: md
+    format:
+      dateStyle: medium
+      timeStyle: short
+      hour12: false

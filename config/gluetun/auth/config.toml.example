@@ -1,0 +1,6 @@
+# Read-only access for the Homepage dashboard (X-API-Key header).
+[[roles]]
+name = "homepage"
+routes = ["GET /v1/publicip/ip", "GET /v1/portforward"]
+auth = "apikey"
+apikey = "changeme"

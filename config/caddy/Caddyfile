@@ -1,0 +1,49 @@
+# Reverse proxy: http://<name>.home -> service on this box (192.168.88.13).
+# DNS: MikroTik static entries *.home -> 192.168.88.13 (see docs/dashboard.md).
+# Plain HTTP only (LAN). Caddy runs with --network host, so upstreams are localhost ports.
+{
+	auto_https off
+	admin localhost:2019   # loopback only; Homepage reads stats via :2020 below
+}
+
+http://homepage.home {
+	reverse_proxy localhost:3000
+}
+
+http://radarr.home {
+	reverse_proxy localhost:7878
+}
+
+http://sonarr.home {
+	reverse_proxy localhost:8989
+}
+
+http://prowlarr.home {
+	reverse_proxy localhost:9696
+}
+
+http://transmission.home {
+	reverse_proxy localhost:9091
+}
+
+http://kodi.home {
+	reverse_proxy localhost:8080
+}
+
+# Read-only stats for the Homepage Caddy widget. Only GET /reverse_proxy/upstreams is
+# passed to the admin API (which stays on localhost); only docker networks may ask.
+http://:2020 {
+	@homepage {
+		method GET
+		path /reverse_proxy/upstreams
+		remote_ip 127.0.0.1 172.16.0.0/12
+	}
+	handle @homepage {
+		reverse_proxy localhost:2019 {
+			header_up Host localhost:2019
+		}
+	}
+	handle {
+		respond 403
+	}
+}
