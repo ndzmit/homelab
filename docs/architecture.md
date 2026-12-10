@@ -72,11 +72,10 @@ flowchart LR
     Flare["FlareSolverr"] -. "Cloudflare challenges" .- Prowlarr
     Radarr -- "RPC :9091" --> Transmission
     Sonarr -- "RPC :9091" --> Transmission
-    Transmission["Transmission<br/>via VPN"] -- "download" --> Downloads[("/data/Downloads/complete")]
-    Downloads -- "rename + set-location<br/>(Transmission)" --> Library[("Movies, TV Shows,<br/>Cartoons")]
+    Transmission["Transmission<br/>via VPN"] --> Downloads
+    Downloads --> Library[("Movies, TV Shows,<br/>Cartoons")]
     Library -- "keeps seeding" --> Transmission
     Library --> Kodi["Kodi"]
-    Cleanup["Daily cleanup 04:00<br/>idle > 30 days"] -- "remove torrent,<br/>keep data" --> Transmission
 ```
 
 ## Design decisions
@@ -88,5 +87,4 @@ flowchart LR
 | No ports open to the internet | CGNAT prevents it anyway; remote access only through BTH with a restricted firewall. |
 | Same container paths in all apps | No Remote Path Mapping needed. |
 | Transmission moves finished files itself | One file is both in the library and seeding; no copies. |
-| Homepage gets only `HOMEPAGE_VAR_*` | The `.env` also holds the VPN private key. |
 | Caddy on host network | Reaches every published port, including Kodi, which is not a container. |
