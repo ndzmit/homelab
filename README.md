@@ -48,7 +48,7 @@ docker compose ps
 ```
 
 LibreELEC's Docker add-on has no Compose. On the Raspberry Pi the same containers are created
-with `docker run` by a helper script. See [docs/operations.md](docs/operations.md).
+with `docker run` by a helper script.
 
 After gluetun is recreated or restarted, recreate transmission too:
 
