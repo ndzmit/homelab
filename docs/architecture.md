@@ -80,11 +80,11 @@ flowchart LR
 
 ## Design decisions
 
-| Decision | Reason |
-|---|---|
-| Only Transmission uses the VPN | Indexer and metadata traffic does not need it; fewer moving parts. |
-| Kill switch in gluetun | If the tunnel drops, Transmission has no internet; the home IP never leaks. |
-| No ports open to the internet | CGNAT prevents it anyway; remote access only through BTH with a restricted firewall. |
-| Same container paths in all apps | No Remote Path Mapping needed. |
-| Transmission moves finished files itself | One file is both in the library and seeding; no copies. |
-| Caddy on host network | Reaches every published port, including Kodi, which is not a container. |
+| Decision                                 | Reason                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| Only Transmission uses the VPN           | Indexer and metadata traffic does not need it; fewer moving parts.                   |
+| Kill switch in gluetun                   | If the tunnel drops, Transmission has no internet; the home IP never leaks.          |
+| No ports open to the internet            | CGNAT prevents it anyway; remote access only through BTH with a restricted firewall. |
+| Same container paths in all apps         | No Remote Path Mapping needed.                                                       |
+| Transmission moves finished files itself | One file is both in the library and seeding; no copies.                              |
+| Caddy on host network                    | Reaches every published port, including Kodi, which is not a container.              |

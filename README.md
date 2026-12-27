@@ -7,24 +7,24 @@ media. Version 1 runs on a Raspberry Pi with LibreELEC.
 
 ## Hardware
 
-| Device | Role | Address |
-|---|---|---|
-| MikroTik hAP ax3 (RouterOS 7) | Router, firewall, DHCP, DNS `*.home`, Back To Home VPN | `192.168.88.1` |
-| Raspberry Pi 5 Model B, 8 GB RAM, 4 cores | Kodi, Docker host. LibreELEC 12.2, Docker 28.5, 1 GbE | `192.168.88.13` |
+| Device                                    | Role                                                   | Address         |
+| ----------------------------------------- | ------------------------------------------------------ | --------------- |
+| MikroTik hAP ax3 (RouterOS 7)             | Router, firewall, DHCP, DNS `*.home`, Back To Home VPN | `192.168.88.1`  |
+| Raspberry Pi 5 Model B, 8 GB RAM, 4 cores | Kodi, Docker host. LibreELEC 12.2, Docker 28.5, 1 GbE  | `192.168.88.13` |
 
 ## Services
 
-| Service | Image | Port | URL | Purpose |
-|---|---|---|---|---|
-| Gluetun | `qmcgaw/gluetun:v3` | 9091 (for Transmission) | - | ProtonVPN WireGuard client with kill switch |
-| Transmission | `lscr.io/linuxserver/transmission` | via gluetun | `http://transmission.home` | Torrent client, all traffic through the VPN |
-| Prowlarr | `lscr.io/linuxserver/prowlarr` | 9696 | `http://prowlarr.home` | Indexer manager, syncs to Radarr and Sonarr |
-| FlareSolverr | `ghcr.io/flaresolverr/flaresolverr` | 8191 (localhost) | - | Cloudflare challenge solver for Prowlarr |
-| Radarr | `lscr.io/linuxserver/radarr` | 7878 | `http://radarr.home` | Movies |
-| Sonarr | `lscr.io/linuxserver/sonarr` | 8989 | `http://sonarr.home` | TV shows |
-| Homepage | `ghcr.io/gethomepage/homepage` | 3000 | `http://homepage.home` | Dashboard |
-| Caddy | `caddy:2` | 80 (host network) | - | Reverse proxy for `http://<app>.home` |
-| Kodi | LibreELEC (not a container) | 8080 | `http://kodi.home` | Media player |
+| Service      | Image                               | Port                    | URL                        | Purpose                                     |
+| ------------ | ----------------------------------- | ----------------------- | -------------------------- | ------------------------------------------- |
+| Gluetun      | `qmcgaw/gluetun:v3`                 | 9091 (for Transmission) | -                          | ProtonVPN WireGuard client with kill switch |
+| Transmission | `lscr.io/linuxserver/transmission`  | via gluetun             | `http://transmission.home` | Torrent client, all traffic through the VPN |
+| Prowlarr     | `lscr.io/linuxserver/prowlarr`      | 9696                    | `http://prowlarr.home`     | Indexer manager, syncs to Radarr and Sonarr |
+| FlareSolverr | `ghcr.io/flaresolverr/flaresolverr` | 8191 (localhost)        | -                          | Cloudflare challenge solver for Prowlarr    |
+| Radarr       | `lscr.io/linuxserver/radarr`        | 7878                    | `http://radarr.home`       | Movies                                      |
+| Sonarr       | `lscr.io/linuxserver/sonarr`        | 8989                    | `http://sonarr.home`       | TV shows                                    |
+| Homepage     | `ghcr.io/gethomepage/homepage`      | 3000                    | `http://homepage.home`     | Dashboard                                   |
+| Caddy        | `caddy:2`                           | 80 (host network)       | -                          | Reverse proxy for `http://<app>.home`       |
+| Kodi         | LibreELEC (not a container)         | 8080                    | `http://kodi.home`         | Media player                                |
 
 ## Design notes
 
@@ -58,9 +58,9 @@ docker compose up -d --force-recreate gluetun transmission
 
 ## Roadmap
 
-| Version | Platform | Status |
-|---|---|---|
-| v1 | Raspberry Pi, LibreELEC, Docker | Done |
-| v2 | Lenovo ThinkCentre M720q, Proxmox VE | Planned |
+| Version | Platform                             | Status  |
+| ------- | ------------------------------------ | ------- |
+| v1      | Raspberry Pi, LibreELEC, Docker      | Done    |
+| v2      | Lenovo ThinkCentre M720q, Proxmox VE | Planned |
 
 v2 moves the Docker stack to a Proxmox VM or LXC, with snapshots and backups. v1 stays available under the `v1.0.0` tag.

@@ -3,15 +3,15 @@
 Only Transmission uses the VPN. Radarr, Sonarr, Prowlarr, FlareSolverr and Kodi use the
 normal home connection.
 
-| Item | Value |
-|---|---|
-| VPN client | Gluetun `qmcgaw/gluetun:v3` (container `gluetun`) |
-| Provider / protocol | ProtonVPN Plus, WireGuard (kernel module) |
-| Servers | P2P servers in Germany and Czech Republic (`PORT_FORWARD_ONLY=on`) |
-| Kill switch | Gluetun firewall drops all traffic outside the tunnel |
-| Incoming peers | ProtonVPN NAT-PMP forwarded port, synced to the Transmission peer port |
-| Web UI / RPC | `http://192.168.88.13:9091` (published by gluetun) |
-| Settings | `.env`: `WIREGUARD_PRIVATE_KEY`, `VPN_SERVER_COUNTRIES` |
+| Item                | Value                                                                  |
+| ------------------- | ---------------------------------------------------------------------- |
+| VPN client          | Gluetun `qmcgaw/gluetun:v3` (container `gluetun`)                      |
+| Provider / protocol | ProtonVPN Plus, WireGuard (kernel module)                              |
+| Servers             | P2P servers in Germany and Czech Republic (`PORT_FORWARD_ONLY=on`)     |
+| Kill switch         | Gluetun firewall drops all traffic outside the tunnel                  |
+| Incoming peers      | ProtonVPN NAT-PMP forwarded port, synced to the Transmission peer port |
+| Web UI / RPC        | `http://192.168.88.13:9091` (published by gluetun)                     |
+| Settings            | `.env`: `WIREGUARD_PRIVATE_KEY`, `VPN_SERVER_COUNTRIES`                |
 
 ## How it works
 
@@ -212,13 +212,13 @@ docker compose up -d --force-recreate gluetun transmission
 
 ## Troubleshooting
 
-| Symptom | Cause and fix |
-|---|---|
+| Symptom                                                              | Cause and fix                                                                                                                                                               |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `restarting VPN because it failed to pass the healthcheck` in a loop | Server unreachable, or a new key is not yet on all servers (takes a few minutes). Gluetun tries other servers. If it never connects, check the key and countries in `.env`. |
-| Web UI on :9091 does not open | Check `docker ps`. If gluetun is up but transmission is not, recreate both. |
-| Port test reports closed | Compare `forwarded_port` with `Listen port`; check `docker logs transmission \| grep port-sync`; make sure the Proton config was created with NAT-PMP on. |
-| Downloads stalled after reboot | Transmission is not running or is attached to an old namespace. Recreate gluetun and transmission. |
-| `.env: Republic: not found` | A country with a space must be quoted: `VPN_SERVER_COUNTRIES="Germany,Czech Republic"`. |
+| Web UI on :9091 does not open                                        | Check `docker ps`. If gluetun is up but transmission is not, recreate both.                                                                                                 |
+| Port test reports closed                                             | Compare `forwarded_port` with `Listen port`; check `docker logs transmission \| grep port-sync`; make sure the Proton config was created with NAT-PMP on.                   |
+| Downloads stalled after reboot                                       | Transmission is not running or is attached to an old namespace. Recreate gluetun and transmission.                                                                          |
+| `.env: Republic: not found`                                          | A country with a space must be quoted: `VPN_SERVER_COUNTRIES="Germany,Czech Republic"`.                                                                                     |
 
 ### Rollback (Transmission without VPN)
 

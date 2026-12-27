@@ -9,13 +9,13 @@ only from the LAN or through BTH.
 
 ## Setup
 
-| Item | Value |
-|---|---|
-| Router | MikroTik hAP ax3, RouterOS 7 |
-| Feature | `IP > Cloud > Back To Home`, interface `back-to-home-vpn` |
-| BTH network | `192.168.216.0/24`, router `192.168.216.1` |
-| Endpoint | `<id>.vpn.mynetname.net:<port>` (port is in the exported config and changes when BTH keys are revoked) |
-| Client | One BTH user with `allow-lan=yes`, address `192.168.216.3` |
+| Item        | Value                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------ |
+| Router      | MikroTik hAP ax3, RouterOS 7                                                                           |
+| Feature     | `IP > Cloud > Back To Home`, interface `back-to-home-vpn`                                              |
+| BTH network | `192.168.216.0/24`, router `192.168.216.1`                                                             |
+| Endpoint    | `<id>.vpn.mynetname.net:<port>` (port is in the exported config and changes when BTH keys are revoked) |
+| Client      | One BTH user with `allow-lan=yes`, address `192.168.216.3`                                             |
 
 Peer `192.168.216.2` always exists while BTH is on. It is the built-in legacy config, recreated by
 RouterOS. It cannot be deleted, only re-keyed.
@@ -35,10 +35,10 @@ After connecting, open `http://192.168.88.13:3000` (Homepage) and other services
 `allow-lan=yes` alone gives full access to the LAN and the router. Firewall rules with comments
 starting with `BTH media-only` limit every address in the list `bth-media-only`:
 
-| Chain | Allowed | Everything else |
-|---|---|---|
-| forward | Only `192.168.88.13`, all ports (Homepage, arr apps, Transmission, Kodi, SSH) | Dropped |
-| input (router) | Web page tcp/80 and ping | Dropped (Winbox, SSH, API) |
+| Chain          | Allowed                                                                       | Everything else            |
+| -------------- | ----------------------------------------------------------------------------- | -------------------------- |
+| forward        | Only `192.168.88.13`, all ports (Homepage, arr apps, Transmission, Kodi, SSH) | Dropped                    |
+| input (router) | Web page tcp/80 and ping                                                      | Dropped (Winbox, SSH, API) |
 
 The rules match `connection-state=new` and sit before the defconf rules (before "accept
 established" in input, before the fasttrack rule in forward). The BTH interface is in the `LAN`
@@ -49,7 +49,7 @@ recreated, check its address with `/interface wireguard peers print` and update 
 
 Winbox, New Terminal, as admin:
 
-```
+```text
 /ip cloud back-to-home-user print                                     # users
 /ip cloud back-to-home-user add name="<name>" allow-lan=yes           # new device
 /ip cloud back-to-home-user show-client-config [find name="<name>"]   # config + QR (contains the private key)
