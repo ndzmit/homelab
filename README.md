@@ -10,9 +10,7 @@ media. Version 1 runs on a Raspberry Pi with LibreELEC.
 | Device | Role | Address |
 |---|---|---|
 | MikroTik hAP ax3 (RouterOS 7) | Router, firewall, DHCP, DNS `*.home`, Back To Home VPN | `192.168.88.1` |
-| Raspberry Pi, LibreELEC | Kodi, Docker host | `192.168.88.13` |
-| DISK01 (USB) | Media and downloads, mounted as `/data` | `/var/media/DISK01` |
-| DISK02 (USB, Toshiba 3 TB, ext4) | Cartoons, mounted as `/data2` | `/var/media/DISK02` |
+| Raspberry Pi 5 Model B, 8 GB RAM, 4 cores | Kodi, Docker host. LibreELEC 12.2, Docker 28.5, 1 GbE | `192.168.88.13` |
 
 ## Services
 
@@ -35,10 +33,9 @@ media. Version 1 runs on a Raspberry Pi with LibreELEC.
 - No service is exposed to the internet. The ISP uses CGNAT. Remote access goes through MikroTik
   Back To Home, and a firewall rule limits the remote client to the media box.
 - Transmission, Radarr and Sonarr use the same container paths (`/data`, `/data2`), so no Remote
-  Path Mapping is needed.
+  Path Mapping is needed. DISK01 is exFAT and has no hardlinks; Transmission moves files instead.
 - Transmission moves finished downloads into the library and keeps seeding from there. Idle
   torrents are removed after 30 days; the files stay.
-- Secrets live in `.env`, which is not in the repository. See `.env.example`.
 
 ## Quick start
 
@@ -59,19 +56,6 @@ After gluetun is recreated or restarted, recreate transmission too:
 docker compose up -d --force-recreate gluetun transmission
 ```
 
-## Repository layout
-
-| Path | Content |
-|---|---|
-| `docker-compose.yml` | Full stack definition |
-| `.env.example` | All settings with placeholder values |
-| `docs/architecture.md` | Network topology, request path, media pipeline (Mermaid) |
-| `docs/vpn.md` | Gluetun, ProtonVPN, kill switch, port forwarding |
-| `docs/remote-access.md` | MikroTik Back To Home and firewall rules |
-| `docs/dashboard.md` | Homepage, Caddy, `*.home` DNS names |
-| `docs/operations.md` | Paths, app behaviour, cleanup, boot, backup and restore |
-| `docs/diagrams/` | Overview diagram: draw.io editable SVG (open the file in draw.io to edit) |
-
 ## Roadmap
 
 | Version | Platform | Status |
@@ -79,5 +63,4 @@ docker compose up -d --force-recreate gluetun transmission
 | v1 | Raspberry Pi, LibreELEC, Docker | Done |
 | v2 | Lenovo ThinkCentre M720q, Proxmox VE | Planned |
 
-v2 moves the Docker stack to a Proxmox VM or LXC, with snapshots and backups. v1 stays
-available under the `v1.0.0` tag.
+v2 moves the Docker stack to a Proxmox VM or LXC, with snapshots and backups. v1 stays available under the `v1.0.0` tag.

@@ -1,22 +1,3 @@
-# Media stack on LibreELEC (192.168.88.13)
-# Transmission (inside gluetun VPN) + Prowlarr (+FlareSolverr) + Radarr + Sonarr
-# + Homepage (dashboard) + Caddy (reverse proxy for http://<app>.home)
-#
-# Usage on a host with Docker Compose:
-#   cp .env.example .env   # fill in real values
-#   docker compose up -d
-#
-# LibreELEC's Docker add-on has no Compose. On the Raspberry Pi the same containers
-# are created with plain `docker run` by a helper script that mirrors this file.
-#
-# Recreate transmission whenever gluetun is recreated or restarted: it shares
-# gluetun's network namespace and loses connectivity otherwise:
-#   docker compose up -d --force-recreate gluetun transmission
-#
-# App config (databases, settings) lives in ${CONFIG_ROOT}/<app>/config, not here.
-# Media lives in ${MEDIA_ROOT} (/data) and ${MEDIA2_ROOT} (/data2) in Transmission,
-# Radarr and Sonarr (same paths everywhere, no Remote Path Mapping).
-
 name: arr
 
 networks:
@@ -51,7 +32,7 @@ services:
     volumes:
       - ${CONFIG_ROOT}/gluetun:/gluetun
     ports:
-      - "9091:9091"   # Transmission web UI / RPC (transmission shares this network)
+      - "9091:9091"
 
   transmission:
     image: lscr.io/linuxserver/transmission:latest
@@ -65,8 +46,7 @@ services:
       PASS: ${TRANSMISSION_PASS}
     volumes:
       - ${CONFIG_ROOT}/transmission/config:/config
-      - ${MEDIA_ROOT}:/data   # whole disk: torrents can be moved into Movies/TV Shows and keep seeding
-      - ${MEDIA2_ROOT}:/data2 # DISK02 (ext4): Cartoons, TV Shows Cartoons
+      - ${MEDIA_ROOT}:/data
       - ${CONFIG_ROOT}/transmission/watch:/watch
       - ${CONFIG_ROOT}/transmission/custom-services.d:/custom-services.d   # port-sync
       - ${CONFIG_ROOT}/gluetun/pf:/gluetun-pf:ro                           # forwarded port
@@ -82,7 +62,7 @@ services:
     volumes:
       - ${CONFIG_ROOT}/flaresolverr/config:/config
     ports:
-      - "127.0.0.1:8191:8191"   # only Prowlarr needs it (via http://flaresolverr:8191)
+      - "127.0.0.1:8191:8191"
 
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
@@ -107,7 +87,6 @@ services:
     volumes:
       - ${CONFIG_ROOT}/radarr/config:/config
       - ${MEDIA_ROOT}:/data
-      - ${MEDIA2_ROOT}:/data2
     ports:
       - "7878:7878"
 
@@ -121,13 +100,10 @@ services:
     volumes:
       - ${CONFIG_ROOT}/sonarr/config:/config
       - ${MEDIA_ROOT}:/data
-      - ${MEDIA2_ROOT}:/data2
     ports:
       - "8989:8989"
 
   homepage:
-    # Dashboard. YAML config in ${CONFIG_ROOT}/homepage/config; API keys via HOMEPAGE_VAR_*
-    # (only these are passed, never the whole .env).
     image: ghcr.io/gethomepage/homepage:latest
     container_name: homepage
     restart: unless-stopped
@@ -146,16 +122,13 @@ services:
       HOMEPAGE_VAR_MIKROTIK_PASS: ${HOMEPAGE_VAR_MIKROTIK_PASS:-}
     volumes:
       - ${CONFIG_ROOT}/homepage/config:/app/config
-      - ${CONFIG_ROOT}/homepage/images:/app/public/images:ro   # background image
-      - /var/run/docker.sock:/var/run/docker.sock:ro   # container status tiles
-      - ${MEDIA_ROOT}:/disk01:ro                        # DISK01 free space only
-      - ${MEDIA2_ROOT}:/disk02:ro                       # DISK02 free space only
+      - ${CONFIG_ROOT}/homepage/images:/app/public/images:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${MEDIA_ROOT}:/disk01:ro
     ports:
       - "3000:3000"
 
   caddy:
-    # Reverse proxy on port 80: http://<app>.home (homepage, radarr, sonarr, prowlarr,
-    # transmission, kodi) -> localhost:<port>. DNS *.home -> 192.168.88.13 on the MikroTik.
     image: caddy:2
     container_name: caddy
     restart: unless-stopped

@@ -146,18 +146,6 @@ flowchart TD
 If the VPN is down, gluetun keeps the firewall closed and reconnects on its own.
 Transmission has no internet access until the tunnel is back.
 
-## Files
-
-| Path | Purpose |
-|---|---|
-| `docker-compose.yml` | Stack definition; transmission uses `network_mode: service:gluetun` |
-| `.env` | `WIREGUARD_PRIVATE_KEY`, `VPN_SERVER_COUNTRIES` (quoted if it contains spaces) |
-| `CONFIG_ROOT/gluetun/` | Gluetun data (`servers.json`), `pf/forwarded_port` |
-| `CONFIG_ROOT/transmission/custom-services.d/port-sync` | Keeps the Transmission peer port equal to the forwarded port |
-| `CONFIG_ROOT/transmission/config/` | Transmission settings and torrents |
-
-On LibreELEC `CONFIG_ROOT` is `/storage`.
-
 ## Rules
 
 - Port 9091 is published by gluetun, not by transmission. Radarr and Sonarr use
