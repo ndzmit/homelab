@@ -1,11 +1,43 @@
 repos:
-  - repo: https://github.com/adrienverge/yamllint
-    rev: v1.38.0
+  # Fixers: run only through `make fix`, never on commit
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
     hooks:
-      - id: yamllint
-        args: [--strict]
+      - id: trailing-whitespace
+        types: [yaml]
+        stages: [manual]
+      - id: end-of-file-fixer
+        types: [yaml]
+        stages: [manual]
+
+  - repo: local
+    hooks:
+      - id: prettier-markdown
+        name: prettier (markdown)
+        language: node
+        entry: prettier --write --embedded-language-formatting=off
+        additional_dependencies: [prettier@3.10.3]
+        types: [markdown]
+        stages: [manual]
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
+        name: markdownlint-cli2 --fix
+        args: [--fix]
+        stages: [manual]
+
+  # Linters: run on every commit and through `make lint`
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict]
+        stages: [pre-commit]
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.25.0
+    hooks:
+      - id: markdownlint-cli2
+        stages: [pre-commit]
