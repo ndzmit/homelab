@@ -14,7 +14,7 @@ flowchart TB
     Remote["Remote laptop<br/>BTH client 192.168.216.3"]
 
     subgraph Home["Home LAN 192.168.88.0/24"]
-        Router["MikroTik hAP ax3<br/>192.168.88.1<br/>DHCP, DNS *.home, firewall"]
+        Router["MikroTik hAP ax3<br/>192.168.88.1<br/>DHCP, DNS *.home, firewall<br/>Pi-hole container"]
         Clients["LAN clients<br/>laptops, phones"]
         subgraph Pi["Raspberry Pi, LibreELEC 192.168.88.13"]
             Kodi["Kodi :8080"]
