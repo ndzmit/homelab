@@ -7,10 +7,10 @@ media. Version 1 runs on a Raspberry Pi with LibreELEC.
 
 ## Hardware
 
-| Device                                    | Role                                                   | Address         |
-| ----------------------------------------- | ------------------------------------------------------ | --------------- |
-| MikroTik hAP ax3 (RouterOS 7)             | Router, firewall, DHCP, DNS `*.home`, Back To Home VPN | `192.168.88.1`  |
-| Raspberry Pi 5 Model B, 8 GB RAM, 4 cores | Kodi, Docker host. LibreELEC 12.2, Docker 28.5, 1 GbE  | `192.168.88.13` |
+| Device                                    | Role                                                            | Address         |
+| ----------------------------------------- | --------------------------------------------------------------- | --------------- |
+| MikroTik hAP ax3 (RouterOS 7)             | Router, firewall, DHCP, DNS `*.home`, Back To Home VPN, Pi-hole | `192.168.88.1`  |
+| Raspberry Pi 5 Model B, 8 GB RAM, 4 cores | Kodi, Docker host. LibreELEC 12.2, Docker 28.5, 1 GbE           | `192.168.88.13` |
 
 ## Services
 
@@ -25,6 +25,7 @@ media. Version 1 runs on a Raspberry Pi with LibreELEC.
 | Homepage     | `ghcr.io/gethomepage/homepage`      | 3000                    | `http://homepage.home`     | Dashboard                                   |
 | Caddy        | `caddy:2`                           | 80 (host network)       | -                          | Reverse proxy for `http://<app>.home`       |
 | Kodi         | LibreELEC (not a container)         | 8080                    | `http://kodi.home`         | Media player                                |
+| Pi-hole      | RouterOS container on the MikroTik  | -                       | -                          | DNS ad blocking                             |
 
 ## Design notes
 
